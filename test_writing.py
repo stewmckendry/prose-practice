@@ -1,7 +1,19 @@
-import unittest
+import subprocess, sys, unittest
+from pathlib import Path
 from unittest.mock import patch
 from slopometer.core import Finding
-from writing import apply
+from writing import apply, check, rules
+
+class TestWriting(unittest.TestCase):
+    def test_short_passage(self): self.assertIn('verb_banned', check('The delay impacted sales.'))
+
+    def test_vocabulary(self): self.assertRegex(rules('banned'), r'(?m)^leverage[ \t]+use$')
+
+    def test_output_streams(self):
+        cmd = [Path(sys.executable).with_name('writing'), 'apply']
+        result = subprocess.run(cmd, input='We leverage data.', text=True, capture_output=True, check=True)
+        self.assertEqual(result.stdout, 'We use data.')
+        self.assertIn('[APPLIED]', result.stderr)
 
 class TestApply(unittest.TestCase):
     def test_markdown(self):
