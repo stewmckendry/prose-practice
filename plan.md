@@ -1,6 +1,6 @@
 # Build the writing command
 
-Draft awaiting engineering approval. The [intent](intent.md) and [specification](spec.md) cover two ways to learn from the terminal. A writer or AI assistant can submit a passage for feedback or explore a rule without a passage. Slopometer 0.0.15 is installed locally. The commands below describe the planned wrapper.
+Approved for implementation in five commits. The [intent](intent.md) and [specification](spec.md) cover two ways to learn from the terminal. A writer or AI assistant can submit a passage for feedback or explore a rule without a passage. Slopometer 0.0.15 is installed locally. The commands below describe the planned wrapper.
 
 The learning goal includes understanding grammar and preserving meaning. The first release exposes the library’s descriptions and literal suggestions. A learner can compare examples by resubmitting them. A low score cannot verify tense or meaning.
 
@@ -109,6 +109,6 @@ Run `python -m unittest` in the project environment. Try the specification’s e
 - Check a short sentence, a passive observation, no matches, empty input and fenced code.
 - Confirm that unchanged input without a final newline round-trips and that scoring failure produces no draft. Pipe `apply` into `check` to verify that diagnostics stay out of the passage.
 
-## Proposed size
+## Approved size
 
 Allow up to 80 production lines including packaging and 30 test lines. The estimate covers one module, a console entry point and focused checks for silent editing errors. Reuse the library’s scoring, locations and registry. No new editing dependency or lesson store is needed.
