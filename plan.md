@@ -21,9 +21,10 @@ Slopometer suggested “use” for “leverage” and “improve” for “enhan
 ## Implementation order
 
 1. Register `writing` in `pyproject.toml` as a console command for a single module, `writing.py`. Declare Slopometer as the only runtime dependency. Install the project in editable mode in the existing virtual environment. Use Python’s standard argument parser and streams.
-2. Load Slopometer’s scoring module to populate the registry. Implement `rules` and named lookup from the registry. Share descriptions with `check`. Read standard input once for either passage command and call `score_text` once with `min_words=0`. For feedback, use the result’s word count, locations and findings, including those with zero weight.
-3. Implement `apply` in the same module. Consider only nonempty suggestions. Identify overlapping intervals before changing the text, excluding every participant in a conflict. Adjacent spans are independent. Report conflicts on standard error. Slice from right to left and write the completed draft once without adding a newline.
-4. Exercise the installed command and run the focused checks below. Compare the behaviour with the specification before committing.
+2. Load Slopometer’s scoring module to populate the registry. Use it for the index and named lookup. For a registered name exported by `slopometer.lexicon`, list the dictionary entries directly, including entries without suggestions. Keep private dictionaries internal. Check that `writing rules banned | grep leverage` shows the replacement and that the unfiltered list includes “synergy”.
+3. Share registry descriptions with `check`. Read standard input once for either passage command and call `score_text` once with `min_words=0`. For feedback, use the result’s word count, locations and findings, including those with zero weight.
+4. Implement `apply` in the same module. Consider only nonempty suggestions. Identify overlapping intervals before changing the text, excluding every participant in a conflict. Adjacent spans are independent. Slice from right to left. Return the draft and each finding’s status so the command can send the report to standard error and write the draft once without adding a newline.
+5. Exercise the installed command and run the focused checks below. Compare the behaviour with the specification before committing.
 
 The largest risk is silently editing the wrong occurrence. A global replacement could also change a matching word inside inline code. Slopometer already locates the exact characters. Python slicing uses those positions directly. Exhash would require converting them to line edits for a passage that never leaves memory.
 

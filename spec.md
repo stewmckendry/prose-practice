@@ -8,10 +8,16 @@ The owner endorsed a thin command-line wrapper around Slopometer’s Python libr
 | --- | --- |
 | `writing check` | Read a passage from standard input. Show the source line, matched text or document observation, check name, built-in description, any suggestion and the finding’s penalty. |
 | `writing apply` | Check the passage from standard input, apply Slopometer’s suggested replacements and print the revised draft. |
-| `writing rules` | List the installed checks by name with their built-in descriptions. |
-| `writing rules verb_banned` | Look up a check by name and show its description, scope and base weight without submitting prose. |
+| `writing rules` | Browse an alphabetical index with one line per check showing its name and built-in description. |
+| `writing rules <name>` | Inspect one check’s description, scope and base weight. Include the full vocabulary and suggested replacements where Slopometer exposes a list. |
 
 Both `check` and `apply` call Slopometer’s local `score_text` with `min_words=0` so even one sentence works. The feedback and rule list share Slopometer’s registry. Each submission runs afresh. No passage history, external language model or custom lesson catalogue is needed.
+
+## Explore a rule
+
+`writing rules banned` lists all 45 entries in the installed version, including phrases and words with no replacement. Print each entry and its suggestion on the same line, sorted alphabetically. For example, `writing rules banned | grep leverage` shows “leverage” and “use”. The entry for “synergy” says “no suggestion”.
+
+The same lookup works for `hedges`, `noting`, `transitions` and `wordy`. For checks without a public list, such as `passive`, show the check details alone. Both views write plain text to standard output without reading a passage.
 
 ## Try a passage
 
@@ -52,7 +58,7 @@ The first finding supplies “use”. The passive voice finding has no replaceme
 
 Use Python string slicing on the passage Slopometer just checked. Apply each nonempty suggestion literally at its original character offsets, working from the end of the passage backwards. This keeps earlier positions valid when a replacement changes length. Both operations use the same text in memory, so there is no file to reopen or verify with Exhash.
 
-Leave every overlapping replacement for review. Findings without a suggestion do not compete for space. Preserve everything outside the replaced spans. If nothing applies, return the original input. Only the draft goes to standard output. Report skipped conflicts and errors on standard error. If scoring fails, exit unsuccessfully without emitting a partial draft.
+Leave every overlapping replacement for review. Findings without a suggestion do not compete for space. Preserve everything outside the replaced spans. If nothing applies, return the original input. Only the draft goes to standard output. Report each finding on standard error with its rule, match and status (`APPLIED`, `SKIPPED` for no suggestion or `CONFLICT` for overlapping replacements). Include the replacement when applied. If scoring fails, report the error on standard error and exit unsuccessfully without emitting a partial draft.
 
 ## Decisions and limits
 
