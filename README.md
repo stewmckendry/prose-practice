@@ -73,3 +73,7 @@ writing check < draft.md
 writing apply < draft.md > revised.md 2> findings.log
 writing check < revised.md
 ```
+
+## License
+
+This project is licensed under the [Apache License, Version 2.0](LICENSE).
