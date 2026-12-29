@@ -1,12 +1,12 @@
 # Learn to write with Slopometer
 
-Design draft for owner review. The first version makes two existing capabilities easier to use from the terminal. People and AI assistants use the same commands.
+The owner endorsed a thin command-line wrapper around Slopometer’s Python library. People and AI assistants use the same commands. Slopometer supplies the checks, descriptions, penalties and suggestions. The wrapper presents findings in context, exposes the rule registry and applies replacements.
 
 ## Practice and exploration
 
 | Proposed command | Result |
 | --- | --- |
-| `writing check` | Read a passage from standard input. Show each finding with its line, matched text or document observation, check name, built-in description and any suggestion Slopometer supplies. |
+| `writing check` | Read a passage from standard input. Show the source line, matched text or document observation, check name, built-in description, any suggestion and the finding’s penalty. |
 | `writing apply` | Check the passage from standard input, apply Slopometer’s suggested replacements and print the revised draft. |
 | `writing rules` | List the installed checks by name with their built-in descriptions. |
 | `writing rules verb_banned` | Look up a check by name and show its description, scope and base weight without submitting prose. |
@@ -19,12 +19,16 @@ Both `check` and `apply` call Slopometer’s local `score_text` with `min_words=
 printf '%s\n' 'The delay impacted sales.' 'We measured the impact on sales.' | writing check
 ```
 
-Expected feedback from the proposed interface is
+Expected feedback
 
 ```text
-Line 1   verb_banned   “impacted”
-Words banned as verbs, caught by lemma and POS
-Suggested word: affect
+Line 1: The delay impacted sales.
+
+  Rule:        verb_banned
+  Description: Words banned as verbs, caught by lemma and POS
+  Match:       impacted
+  Suggestion:  affect
+  Penalty:     10
 ```
 
 The second sentence triggers no finding. Looking up `verb_banned` returns the same description. Submit “The delay affected sales.” and the tool reports no matches. A finding with zero weight still appears, as with “The report was written by Jill.” A finding without a suggestion still shows its description.
