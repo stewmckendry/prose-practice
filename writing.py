@@ -1,4 +1,5 @@
 import argparse, sys
+from itertools import combinations
 from slopometer import lexicon, score
 from slopometer.core import rules as registry
 
@@ -29,16 +30,36 @@ def check(text):
   Penalty:     {f.weight}""")
     return '\n\n'.join(reports)
 
+def apply(text):
+    findings = score.score_text(text, min_words=0).findings
+    edits = [f for f in findings if f.suggestion]
+    conflicts = set()
+    for a,b in combinations(edits, 2):
+        if a.start < b.end and b.start < a.end: conflicts.update((a,b))
+    for f in sorted(edits, key=lambda f: f.start, reverse=True):
+        if f not in conflicts: text = text[:f.start] + f.suggestion + text[f.end:]
+    def status(f):
+        if f in conflicts: return 'CONFLICT'
+        return 'APPLIED' if f.suggestion else 'SKIPPED'
+    return text, [(f,status(f)) for f in findings]
+
 def main():
     parser = argparse.ArgumentParser(description="Learn from Slopometer's local writing checks.")
     commands = parser.add_subparsers(dest='command', required=True)
-    commands.add_parser('check', help='Explain findings in standard input')
-    commands.add_parser('apply', help='Revise standard input and report edits on standard error')
-    lookup = commands.add_parser('rules', help='List checks or inspect one by name')
+    def command(name, description):
+        return commands.add_parser(name, help=description, description=description)
+    command('check', 'Explain findings in standard input, even for one sentence.')
+    command('apply', 'Write the revised draft to standard output and the edit report to standard error.')
+    lookup = command('rules', 'List checks or inspect one by name, including its public vocabulary.')
     lookup.add_argument('name', nargs='?', help='Rule name, such as banned')
     args = parser.parse_args()
     try:
         if args.command == 'rules': return print(rules(args.name))
-        if args.command == 'check': return print(check(sys.stdin.read()))
+        text = sys.stdin.read()
+        if args.command == 'check': return print(check(text))
+        draft, report = apply(text)
     except Exception as e: parser.error(str(e))
-    parser.error(f'{args.command} is not implemented yet')
+    for f,status in report:
+        change = f' -> {f.suggestion!r}' if status == 'APPLIED' else ''
+        print(f'[{status}] {f.rule} {f.text!r}{change}', file=sys.stderr)
+    sys.stdout.write(draft)
