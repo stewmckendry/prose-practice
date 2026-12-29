@@ -10,9 +10,12 @@ The learning goal includes understanding grammar and preserving meaning. The fir
 slopometer/
 ├── .agents/skills/    Project skills
 ├── .venv/             Existing local environment, outside Git
-├── intent.md          Learning goals
-├── spec.md            Agreed behaviour
-├── plan.md            Implementation and verification
+├── docs/
+│   ├── intent.md      Learning goals
+│   ├── spec.md        Agreed behaviour
+│   ├── plan.md        Implementation and verification
+│   ├── design.md      Architecture diagrams
+│   └── deploy.md      Deployment steps
 ├── pyproject.toml     New package metadata and writing entry point
 ├── writing.py         New command-line and Python interfaces
 └── test_writing.py    New checks for editing correctness

@@ -1,6 +1,6 @@
 # How prose-practice fits together
 
-The terminal and Python callers share three functions in [writing.py](writing.py). [Slopometer](https://github.com/AnswerDotAI/slopometer) supplies the findings. The planned pyskill would let Codex discover those same functions from any project using the shared clikernel environment. Dashed lines mark proposed connections.
+The terminal and Python callers share three functions in [writing.py](../writing.py). [Slopometer](https://github.com/AnswerDotAI/slopometer) supplies the findings. The planned pyskill would let Codex discover those same functions from any project using the shared clikernel environment. Dashed lines mark proposed connections.
 
 ## Application architecture
 
@@ -58,7 +58,7 @@ flowchart TD
     Config -.->|runtime dependency| Lib
 ```
 
-The two entries in [pyproject.toml](pyproject.toml) serve different callers. The existing console entry names a callable. The proposed pyskill entry names a module. The name to the left of the equals sign is the registration key. The value on the right tells Python what to load.
+The two entries in [pyproject.toml](../pyproject.toml) serve different callers. The existing console entry names a callable. The proposed pyskill entry names a module. The name to the left of the equals sign is the registration key. The value on the right tells Python what to load.
 
 | Distribution | Group | Key | Target | What the caller gets |
 | --- | --- | --- | --- | --- |
@@ -237,7 +237,7 @@ flowchart TD
     style CI fill:#dcfce7,stroke:#16a34a
 ```
 
-The [workflow](.github/workflows/test.yml) checks output separation before other tests can cache the spaCy model. A successful run reports the result to GitHub. Installation into the shared Codex environment is a separate operation.
+The [workflow](../.github/workflows/test.yml) checks output separation before other tests can cache the spaCy model. A successful run reports the result to GitHub. Installation into the shared Codex environment is a separate operation.
 
 ## Python environments
 
@@ -274,10 +274,10 @@ flowchart TD
 
 | Component | Responsibility | Maintainer |
 | --- | --- | --- |
-| [writing.py](writing.py) | Rule views, feedback, edit selection and terminal output | prose-practice |
-| [pyproject.toml](pyproject.toml) | Packaging, dependency declaration and entry points | prose-practice |
-| [test_writing.py](test_writing.py) | Behavioural checks | prose-practice |
-| [test.yml](.github/workflows/test.yml) | Continuous integration workflow | prose-practice |
+| [writing.py](../writing.py) | Rule views, feedback, edit selection and terminal output | prose-practice |
+| [pyproject.toml](../pyproject.toml) | Packaging, dependency declaration and entry points | prose-practice |
+| [test_writing.py](../test_writing.py) | Behavioural checks | prose-practice |
+| [test.yml](../.github/workflows/test.yml) | Continuous integration workflow | prose-practice |
 | `slopometer.score` | Scoring and source locations | Answer.AI |
 | `slopometer.core` | Rule registration and findings | Answer.AI |
 | `slopometer.segment` | Markdown blocks and positions | Answer.AI |

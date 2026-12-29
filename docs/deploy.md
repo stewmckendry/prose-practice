@@ -4,9 +4,9 @@ The project owner runs the terminal commands from the project root and reviews e
 
 ## Name and provenance
 
-The public repository is [stewmckendry/prose-practice](https://github.com/stewmckendry/prose-practice). The command and Python module use the name `writing`. The [README](README.md) credits Answer.AI and links to Slopometer.
+The public repository is [stewmckendry/prose-practice](https://github.com/stewmckendry/prose-practice). The command and Python module use the name `writing`. The [README](../README.md) credits Answer.AI and links to Slopometer.
 
-This project imports a published package. [Package metadata](pyproject.toml) declares the minimum supported version. Record the installed version and this project’s Git commit with each release. An upstream commit hash would be useful if we installed Slopometer from a specific Git revision or copied source from it.
+This project imports a published package. [Package metadata](../pyproject.toml) declares the minimum supported version. Record the installed version and this project’s Git commit with each release. An upstream commit hash would be useful if we installed Slopometer from a specific Git revision or copied source from it.
 
 ```sh
 git rev-parse HEAD
@@ -43,7 +43,7 @@ git diff --stat origin/main...HEAD
 
 ## 3. Run continuous integration on GitHub Actions
 
-The [Tests workflow](.github/workflows/test.yml) runs when someone opens, reopens or updates a pull request targeting `main`. It also runs on pushes to `main`, including merges. Pushing a feature branch alone does not start the job.
+The [Tests workflow](../.github/workflows/test.yml) runs when someone opens, reopens or updates a pull request targeting `main`. It also runs on pushes to `main`, including merges. Pushing a feature branch alone does not start the job.
 
 The job has read access to repository contents. GitHub checks out the candidate on a fresh Ubuntu runner, sets up Python 3.12 and runs these commands in order.
 
