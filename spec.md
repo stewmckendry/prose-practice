@@ -60,7 +60,9 @@ Use Python string slicing on the passage Slopometer just checked. Apply each non
 
 If two suggested replacements share even one character, skip both and report each as `CONFLICT`, regardless of penalty. Apply unrelated replacements as usual. Findings without a suggestion cannot cause a conflict. Preserve everything outside the replaced spans. If nothing applies, return the original input.
 
-Only the draft goes to standard output. Report each finding on standard error with its rule, match and status (`APPLIED`, `SKIPPED` for no suggestion or `CONFLICT` for overlapping replacements). Include the replacement when applied. If scoring fails, report the error on standard error and exit unsuccessfully without emitting a partial draft.
+Only the draft goes to standard output, even when Slopometer downloads its English model on first use. The download notice goes to standard error alongside the edit report. Report each finding with its rule, match and status (`APPLIED`, `SKIPPED` for no suggestion or `CONFLICT` for overlapping replacements). Include the replacement when applied. If scoring fails, report the error on standard error and exit unsuccessfully without emitting a partial draft.
+
+The [Tests workflow](.github/workflows/test.yml) checks this behaviour before the full suite can populate the model cache. It runs on pull requests targeting `main` and pushes to `main`.
 
 ## Decisions and limits
 
@@ -68,4 +70,4 @@ The owner chose built-in descriptions only. This supersedes the earlier proposal
 
 The owner added `writing apply` to produce the draft described in the [intent](intent.md). This replaces the earlier proposal to leave every edit to the learner. `writing check` remains read-only. Literal substitutions can change tense or meaning. For example, “The delay impacted sales” becomes “The delay affect sales”. Slopometer gives that result zero penalties, so the learner still needs to review it.
 
-This draft follows the project intent at `36b8a2b` and Anthropic Design skill at `cc423bc`. The examples use Slopometer 0.0.15 and spaCy 3.8.21 with the English medium model 3.8.0.
+The original design follows the project intent at `f80d2e8` and Anthropic Design skill at `c3289b9`. The examples use Slopometer 0.0.15 and spaCy 3.8.21 with the English medium model 3.8.0.
