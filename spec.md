@@ -58,7 +58,9 @@ The first finding supplies “use”. The passive voice finding has no replaceme
 
 Use Python string slicing on the passage Slopometer just checked. Apply each nonempty suggestion literally at its original character offsets, working from the end of the passage backwards. This keeps earlier positions valid when a replacement changes length. Both operations use the same text in memory, so there is no file to reopen or verify with Exhash.
 
-Leave every overlapping replacement for review. Findings without a suggestion do not compete for space. Preserve everything outside the replaced spans. If nothing applies, return the original input. Only the draft goes to standard output. Report each finding on standard error with its rule, match and status (`APPLIED`, `SKIPPED` for no suggestion or `CONFLICT` for overlapping replacements). Include the replacement when applied. If scoring fails, report the error on standard error and exit unsuccessfully without emitting a partial draft.
+If two suggested replacements share even one character, skip both and report each as `CONFLICT`, regardless of penalty. Apply unrelated replacements as usual. Findings without a suggestion cannot cause a conflict. Preserve everything outside the replaced spans. If nothing applies, return the original input.
+
+Only the draft goes to standard output. Report each finding on standard error with its rule, match and status (`APPLIED`, `SKIPPED` for no suggestion or `CONFLICT` for overlapping replacements). Include the replacement when applied. If scoring fails, report the error on standard error and exit unsuccessfully without emitting a partial draft.
 
 ## Decisions and limits
 

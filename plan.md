@@ -30,7 +30,7 @@ The largest risk is silently editing the wrong occurrence. A global replacement 
 
 ## Verification
 
-Keep focused checks in `test_writing.py` using Python’s standard library. Cover the experiment above with real findings, including a repeated word in inline code that must stay unchanged. Exercise overlapping, nested and adjacent replacement spans together with an independent edit. Only conflicting edits should be skipped. Check the returned text and the conflict report separately.
+Keep focused checks in `test_writing.py` using Python’s standard library. Cover the experiment above with real findings, including a repeated word in inline code that must stay unchanged. Give overlapping suggestions different penalties. Expect both original spans to remain unchanged and both findings to appear as `CONFLICT`. Check that nested replacements also conflict while adjacent and unrelated replacements still apply.
 
 Run `python -m unittest` in the project environment. Try the specification’s examples through the installed command. Compare rule names and descriptions with the live registry. Check a short sentence, a passive observation, no matches, empty input, fenced code and an unknown rule. Confirm that unchanged input without a final newline round-trips and that scoring failure produces no draft. Pipe `apply` into `check` to verify that diagnostics stay out of the passage.
 
