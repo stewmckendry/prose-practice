@@ -1,4 +1,5 @@
 import argparse, sys
+from contextlib import redirect_stdout
 from itertools import combinations
 from slopometer import lexicon, score
 from slopometer.core import rules as registry
@@ -56,7 +57,8 @@ def main():
         if args.command == 'rules': return print(rules(args.name))
         text = sys.stdin.read()
         if args.command == 'check': return print(check(text))
-        draft, report = apply(text)
+        # Slopometer prints its first model download notice to standard output.
+        with redirect_stdout(sys.stderr): draft, report = apply(text)
     except Exception as e: parser.error(str(e))
     for f,status in report:
         change = f' -> {f.suggestion!r}' if status == 'APPLIED' else ''

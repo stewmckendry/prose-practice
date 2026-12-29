@@ -1,6 +1,8 @@
 # writing
 
-Use `writing` to check English prose in your terminal and explore [Slopometer’s writing rules](https://github.com/AnswerDotAI/slopometer). You can try a single sentence, look up the rule behind a finding or apply suggested edits to a draft.
+Use `writing` to check English prose in your terminal. Try a single sentence, look up the rule behind a finding or apply suggested edits to a draft.
+
+This independent project uses [Answer.AI’s Slopometer](https://github.com/AnswerDotAI/slopometer) for its writing rules, grammatical analysis, scoring and suggested replacements. The wrapper shows findings in context, lists the vocabulary behind each public dictionary and applies suggested edits.
 
 ## Install
 
