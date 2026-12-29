@@ -46,8 +46,7 @@ def apply(text):
 def main():
     parser = argparse.ArgumentParser(description="Learn from Slopometer's local writing checks.")
     commands = parser.add_subparsers(dest='command', required=True)
-    def command(name, description):
-        return commands.add_parser(name, help=description, description=description)
+    def command(name, description): return commands.add_parser(name, help=description, description=description)
     command('check', 'Explain findings in standard input, even for one sentence.')
     command('apply', 'Write the revised draft to standard output and the edit report to standard error.')
     lookup = command('rules', 'List checks or inspect one by name, including its public vocabulary.')
