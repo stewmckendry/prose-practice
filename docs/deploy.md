@@ -69,7 +69,7 @@ References: [Python workflows](https://docs.github.com/en/actions/tutorials/buil
 
 ## 4. Expose the Python functions to Codex through clikernel
 
-After approval of the skill content, document the existing `check`, `apply` and `rules` functions and register the `writing` module in the `pyskills` entry-point group. The first paragraph of the module docstring becomes the discovery description. Keep `main` as the console entry point. The existing clikernel server can load the skill.
+The package registers `writing.skill` in the `pyskills` entry-point group. The first paragraph of its module docstring supplies the catalogue description. Both the skill and the package expose `check`, `apply` and `rules` from `writing.core`. The terminal entry point is `writing.core:main`.
 
 Review the proposed changes to the shared environment before installing.
 
@@ -92,11 +92,11 @@ In a fresh clikernel Python session, verify discovery, documentation and calls.
 
 ```python
 list_pyskills()
-import writing
-doc(writing)
-writing.rules('banned')
-writing.check('We leverage data.')
-writing.apply('We leverage data.')
+import writing.skill
+doc(writing.skill)
+writing.skill.rules('banned')
+writing.skill.check('We leverage data.')
+writing.skill.apply('We leverage data.')
 ```
 
 Expect a catalogue entry, the banned vocabulary, a finding for “leverage” and a draft reading “We use data.” Repeat from outside the checkout to exclude an accidental import of the local source. If existing skills fail, restore the previously verified environment and repeat discovery.

@@ -11,7 +11,10 @@ requires-python = ">=3.11"
 dependencies = ["slopometer>=0.0.15"]
 
 [project.scripts]
-writing = "writing:main"
+writing = "writing.core:main"
+
+[project.entry-points.pyskills]
+writing = "writing.skill"
 
 [tool.setuptools]
-py-modules = ["writing"]
+packages = ["writing"]

@@ -4,7 +4,13 @@ from itertools import combinations
 from slopometer import lexicon, score
 from slopometer.core import rules as registry
 
+__all__ = ['check', 'apply', 'rules']
+
 def rules(name=None):
+    """Return the check index as text, or one check's description, scope, weight and public vocabulary.
+
+    Use a registered name such as `banned`. Unknown names raise `ValueError`.
+    """
     if name is None: return '\n'.join(f'{k:20} {registry[k].__doc__}' for k in sorted(registry))
     if name not in registry: raise ValueError(f'Unknown rule {name!r}. Run "writing rules" to list checks.')
     rule = registry[name]
@@ -16,6 +22,10 @@ def rules(name=None):
     return '\n'.join(rows)
 
 def check(text):
+    """Return feedback for a passage of any length, including zero-weight observations.
+
+    Each finding shows the source line, rule, match, suggested wording if available and penalty.
+    """
     result = score.score_text(text, min_words=0)
     if not result.words: return 'No prose to check'
     if not result.findings: return 'No matches in the scored prose.'
@@ -32,6 +42,10 @@ def check(text):
     return '\n\n'.join(reports)
 
 def apply(text):
+    """Return (draft, report) without writing files. The report lists (Finding, status) pairs in scoring order.
+
+    APPLIED substitutes the suggestion literally. SKIPPED means no suggestion. CONFLICT leaves all overlapping replacements unchanged.
+    """
     findings = score.score_text(text, min_words=0).findings
     edits = [f for f in findings if f.suggestion]
     conflicts = set()

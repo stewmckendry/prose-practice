@@ -74,6 +74,18 @@ writing apply < draft.md > revised.md 2> findings.log
 writing check < revised.md
 ```
 
+## Use from Python or clikernel
+
+Python callers can import `check`, `apply` and `rules` from `writing`. In a clikernel environment with the project installed, look for `writing.skill` in `list_pyskills()`.
+
+```python
+import writing.skill
+doc(writing.skill)
+writing.skill.check("We leverage data.")
+```
+
+The [deployment guide](docs/deploy.md) covers installation in a separate kernel environment.
+
 ## License
 
 This project is licensed under the [Apache License, Version 2.0](LICENSE).

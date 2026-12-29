@@ -1,6 +1,6 @@
 # How prose-practice fits together
 
-The terminal and Python callers share three functions in [writing.py](../writing.py). [Slopometer](https://github.com/AnswerDotAI/slopometer) supplies the findings. The planned pyskill would let Codex discover those same functions from any project using the shared clikernel environment. Dashed lines mark proposed connections.
+The terminal and Python callers share three functions in [writing/core.py](../writing/core.py). [Slopometer](https://github.com/AnswerDotAI/slopometer) supplies the findings. Installing this package in the shared clikernel environment makes the same functions discoverable from other projects. Dashed lines mark proposed connections.
 
 ## Application architecture
 
@@ -8,8 +8,8 @@ The terminal and Python callers share three functions in [writing.py](../writing
 flowchart TD
     User["Writer"] --> CLI["writing command"] --> Main
     Codex --> MCP["clikernel MCP server"] --> Kernel["Python kernel"]
-    Kernel -.-> Skill["Proposed pyskill: writing"]
-    subgraph App["prose-practice · writing.py"]
+    Kernel -.-> Skill["writing.skill"]
+    subgraph App["prose-practice · writing.core"]
         Main["main()"] --> Check["check(text)"]
         Main --> Apply["apply(text)"]
         Main --> Rules["rules(name=None)"]
@@ -32,7 +32,7 @@ flowchart TD
     style Engine fill:#dcfce7,stroke:#16a34a
 ```
 
-## How Codex would discover writing
+## How Codex discovers writing
 
 Clikernel is the Model Context Protocol (MCP) server Codex already uses to execute Python. Its Python kernel runs in `~/.venvs/codex-answerai`. A pyskill is an importable Python module that the kernel can discover through [pyskills](https://github.com/AnswerDotAI/pyskills). The module can call ordinary libraries whether or not those libraries offer skills.
 
@@ -41,12 +41,12 @@ Clikernel is the Model Context Protocol (MCP) server Codex already uses to execu
 ```mermaid
 flowchart TD
     Project["GitHub repository: prose-practice"] --> Config["pyproject.toml"]
-    Config --> Script["project.scripts<br/>writing = writing:main"]
-    Config -.-> Entry["project.entry-points.pyskills<br/>writing = writing"]
-    Script --> Cmd["Terminal command"] --> Main["writing.main()"]
+    Config --> Script["project.scripts<br/>writing = writing.core:main"]
+    Config --> Entry["project.entry-points.pyskills<br/>writing = writing.skill"]
+    Script --> Cmd["Terminal command"] --> Main["writing.core.main()"]
     subgraph Shared["~/.venvs/codex-answerai · proposed installation"]
         Meta["writing distribution metadata<br/>entry_points.txt · pyskills group"]
-        Mod["writing module<br/>module docstring and public functions"]
+        Mod["writing.skill module<br/>module docstring and public functions"]
         Lib["slopometer package"]
         Discovery["pyskills.list_pyskills()"]
         Discovery -->|reads registered module names| Meta
@@ -58,19 +58,17 @@ flowchart TD
     Config -.->|runtime dependency| Lib
 ```
 
-The two entries in [pyproject.toml](../pyproject.toml) serve different callers. The existing console entry names a callable. The proposed pyskill entry names a module. The name to the left of the equals sign is the registration key. The value on the right tells Python what to load.
+The two entries in [pyproject.toml](../pyproject.toml) serve different callers. The existing console entry names a callable. The pyskill entry names a module. The name to the left of the equals sign is the registration key. The value on the right tells Python what to load.
 
 | Distribution | Group | Key | Target | What the caller gets |
 | --- | --- | --- | --- | --- |
 | `fastaistyle` | `pyskills` | `fastaistyle` | `chkstyle.skill` | Existing example in the shared kernel |
-| `writing` | `console_scripts` | `writing` | `writing:main` | Terminal program |
-| `writing` | `pyskills` | `writing` | `writing` | Proposed discoverable Python module |
+| `writing` | `console_scripts` | `writing` | `writing.core:main` | Terminal program |
+| `writing` | `pyskills` | `writing` | `writing.skill` | Discoverable Python module |
 
-Slopometer 0.0.15 and 0.0.16 register a console command and a Fastship entry. Neither distribution registers a pyskill. The proposed skill belongs to prose-practice because it exposes our feedback, rule views and edit reports.
+Slopometer 0.0.15 and 0.0.16 register a console command and a Fastship entry. Neither distribution registers a pyskill. The skill belongs to prose-practice because it exposes our feedback, rule views and edit reports.
 
-For the current single-module project, the smallest design registers `writing` directly. Its module docstring supplies the catalogue description and usage guidance. Function docstrings describe inputs, results and limits. An explicit `__all__` can list `check`, `apply` and `rules` for documentation and wildcard imports. It does not restrict Python access to `main`.
-
-The conventional `writing.skill` layout would put the guide in a separate module inside a `writing` package. That option requires converting the current standalone module into a package and updating packaging metadata. It becomes useful if the guide grows or several implementation modules need one public interface.
+[writing/skill.py](../writing/skill.py) supplies the catalogue description and usage guidance. It shares the public functions from [writing/core.py](../writing/core.py) with [writing/__init__.py](../writing/__init__.py). The core module defines `__all__` once, keeping `check`, `apply` and `rules` available through both imports. The console entry point calls `main` directly.
 
 ### One request at runtime
 
@@ -89,8 +87,8 @@ sequenceDiagram
     K->>P: list_pyskills()
     P-->>K: Module names and summaries
     K-->>M: Catalogue
-    M-->>C: Catalogue includes writing
-    C->>M: exec with import writing and doc(writing)
+    M-->>C: Catalogue includes writing.skill
+    C->>M: exec with import writing.skill and doc(writing.skill)
     M->>K: Import module and render its documentation
     K-->>M: Available functions and contracts
     M-->>C: Documentation
@@ -120,7 +118,7 @@ Only `main()` reads standard input and prints the terminal report. Python caller
 
 At design time, the shared kernel could locate the source module while working in this checkout. Outside the checkout its interpreter could locate neither `writing` nor `slopometer`. The catalogue contained `chkstyle.skill` but no writing entry.
 
-After the proposed installation, start a fresh clikernel session outside the checkout. Check `sys.executable` for the shared interpreter, `list_pyskills()` for discovery, `writing.__file__` after import for the installed source and `doc(writing)` for the public interface. A call to `writing.check('We leverage data.')` should identify “leverage” and suggest “use”. See the [deployment plan](deploy.md) for the dependency review and installation steps.
+After the proposed installation, start a fresh clikernel session outside the checkout. Check `sys.executable` for the shared interpreter, `list_pyskills()` for discovery, `writing.__file__` after import for the installed source and `doc(writing.skill)` for the public interface. A call to `writing.check('We leverage data.')` should identify “leverage” and suggest “use”. See the [deployment plan](deploy.md) for the dependency review and installation steps.
 
 ## Inside Slopometer
 
@@ -192,7 +190,7 @@ classDiagram
         str level
         int tell
     }
-    class writing {
+    class WritingCore {
         main()
         check(text)
         apply(text)
@@ -200,19 +198,19 @@ classDiagram
     }
     Result "1" *-- "0..*" Finding
     Finding ..> RuleFunction : names a registered check
-    writing ..> Result : reads
-    writing ..> Finding : reports and applies
-    writing ..> RuleFunction : looks up metadata
+    WritingCore ..> Result : reads
+    WritingCore ..> Finding : reports and applies
+    WritingCore ..> RuleFunction : looks up metadata
 ```
 
-`writing` represents the module. `RuleFunction` represents a Python function with attributes set by the decorator. Some fields, including `suggestion` and `tell`, can be absent. The wrapper uses the finding’s actual weight for feedback and the registered base weight for rule details.
+`WritingCore` represents the `writing.core` module. `RuleFunction` represents a Python function with attributes set by the decorator. Some fields, including `suggestion` and `tell`, can be absent. The wrapper uses the finding’s actual weight for feedback and the registered base weight for rule details.
 
 ## Development and continuous integration
 
 ```mermaid
 flowchart TD
     subgraph Local["Local development"]
-        Source["writing.py"] --> Git["Local Git repository"]
+        Source["writing package"] --> Git["Local Git repository"]
         Tests["test_writing.py"] --> Git
         Config["pyproject.toml"] --> Git
         Config --> Venv[".venv · Python 3.12"]
@@ -254,7 +252,7 @@ flowchart TD
         I --> J["aai_pyskills.coding_patterns"]
         I --> K["chkstyle.skill"]
         I --> L["exhash.skill"]
-        I -.-> W["writing"]
+        I -.-> W["writing.skill"]
         W -.-> S["slopometer and spaCy"]
     end
     subgraph Runner["GitHub Actions runner"]
@@ -274,7 +272,7 @@ flowchart TD
 
 | Component | Responsibility | Maintainer |
 | --- | --- | --- |
-| [writing.py](../writing.py) | Rule views, feedback, edit selection and terminal output | prose-practice |
+| [writing/core.py](../writing/core.py) | Rule views, feedback, edit selection and terminal output | prose-practice |
 | [pyproject.toml](../pyproject.toml) | Packaging, dependency declaration and entry points | prose-practice |
 | [test_writing.py](../test_writing.py) | Behavioural checks | prose-practice |
 | [test.yml](../.github/workflows/test.yml) | Continuous integration workflow | prose-practice |
