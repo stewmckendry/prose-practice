@@ -96,6 +96,8 @@ See the [command and Python reference](docs/spec.md) for return values and error
 - [Trace a request through the architecture](docs/design.md)
 - [Check continuous integration and publish a release](docs/deploy.md)
 
+I used [Anthropic’s AI-native SDLC playbook](https://claude.com/resources/articles/the-ai-native-sdlc-playbook) to develop prose-practice. I adapted its six stages into [project skills](.agents/skills/), one each for planning, design, development, testing, deployment and maintenance.
+
 ## License
 
 This project is licensed under the [Apache License, Version 2.0](LICENSE).
