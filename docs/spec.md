@@ -62,7 +62,7 @@ If two suggested replacements share even one character, skip both and report eac
 
 Only the draft goes to standard output, even when Slopometer downloads its English model on first use. The download notice goes to standard error alongside the edit report. Report each finding with its rule, match and status (`APPLIED`, `SKIPPED` for no suggestion or `CONFLICT` for overlapping replacements). Include the replacement when applied. If scoring fails, report the error on standard error and exit unsuccessfully without emitting a partial draft.
 
-The [Tests workflow](.github/workflows/test.yml) checks this behaviour before the full suite can populate the model cache. It runs on pull requests targeting `main` and pushes to `main`.
+The [Tests workflow](../.github/workflows/test.yml) checks this behaviour before the full suite can populate the model cache. It runs on pull requests targeting `main` and pushes to `main`.
 
 ## Decisions and limits
 

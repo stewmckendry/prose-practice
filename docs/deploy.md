@@ -4,9 +4,9 @@ The project owner runs the terminal commands from the project root and reviews e
 
 ## Name and provenance
 
-The public repository is [stewmckendry/prose-practice](https://github.com/stewmckendry/prose-practice). The command and Python module use the name `writing`. The [README](README.md) credits Answer.AI and links to Slopometer.
+The public repository is [stewmckendry/prose-practice](https://github.com/stewmckendry/prose-practice). The command and Python module use the name `writing`. The [README](../README.md) credits Answer.AI and links to Slopometer.
 
-This project imports a published package. [Package metadata](pyproject.toml) declares the minimum supported version. Record the installed version and this project’s Git commit with each release. An upstream commit hash would be useful if we installed Slopometer from a specific Git revision or copied source from it.
+This project imports a published package. [Package metadata](../pyproject.toml) declares the minimum supported version. Record the installed version and this project’s Git commit with each release. An upstream commit hash would be useful if we installed Slopometer from a specific Git revision or copied source from it.
 
 ```sh
 git rev-parse HEAD
@@ -43,7 +43,7 @@ git diff --stat origin/main...HEAD
 
 ## 3. Run continuous integration on GitHub Actions
 
-The [Tests workflow](.github/workflows/test.yml) runs when someone opens, reopens or updates a pull request targeting `main`. It also runs on pushes to `main`, including merges. Pushing a feature branch alone does not start the job.
+The [Tests workflow](../.github/workflows/test.yml) runs when someone opens, reopens or updates a pull request targeting `main`. It also runs on pushes to `main`, including merges. Pushing a feature branch alone does not start the job.
 
 The job has read access to repository contents. GitHub checks out the candidate on a fresh Ubuntu runner, sets up Python 3.12 and runs these commands in order.
 
@@ -69,7 +69,7 @@ References: [Python workflows](https://docs.github.com/en/actions/tutorials/buil
 
 ## 4. Expose the Python functions to Codex through clikernel
 
-After approval of the skill content, document the existing `check`, `apply` and `rules` functions and register the `writing` module in the `pyskills` entry-point group. The first paragraph of the module docstring becomes the discovery description. Keep `main` as the console entry point. The existing clikernel server can load the skill.
+The package registers `writing.skill` in the `pyskills` entry-point group. The first paragraph of its module docstring supplies the catalogue description. Both the skill and the package expose `check`, `apply` and `rules` from `writing.core`. The terminal entry point is `writing.core:main`.
 
 Review the proposed changes to the shared environment before installing.
 
@@ -92,11 +92,11 @@ In a fresh clikernel Python session, verify discovery, documentation and calls.
 
 ```python
 list_pyskills()
-import writing
-doc(writing)
-writing.rules('banned')
-writing.check('We leverage data.')
-writing.apply('We leverage data.')
+import writing.skill
+doc(writing.skill)
+writing.skill.rules('banned')
+writing.skill.check('We leverage data.')
+writing.skill.apply('We leverage data.')
 ```
 
 Expect a catalogue entry, the banned vocabulary, a finding for “leverage” and a draft reading “We use data.” Repeat from outside the checkout to exclude an accidental import of the local source. If existing skills fail, restore the previously verified environment and repeat discovery.

@@ -22,7 +22,7 @@ class TestApply(unittest.TestCase):
         self.assertEqual([(f.text,s) for f,s in report], [
             ('leverage','APPLIED'), ('enhance','APPLIED'), ('**leverage**','SKIPPED')])
 
-    @patch('writing.score.score_text')
+    @patch('writing.core.score.score_text')
     def test_conflicts(self, score):
         text = 'abcdefghij'
         def edit(start, end, weight): return Finding('example', None, start, end, text[start:end], weight, 'X')

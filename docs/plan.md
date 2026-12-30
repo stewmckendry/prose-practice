@@ -10,11 +10,17 @@ The learning goal includes understanding grammar and preserving meaning. The fir
 slopometer/
 ├── .agents/skills/    Project skills
 ├── .venv/             Existing local environment, outside Git
-├── intent.md          Learning goals
-├── spec.md            Agreed behaviour
-├── plan.md            Implementation and verification
+├── docs/
+│   ├── intent.md      Learning goals
+│   ├── spec.md        Agreed behaviour
+│   ├── plan.md        Implementation and verification
+│   ├── design.md      Architecture diagrams
+│   └── deploy.md      Deployment steps
 ├── pyproject.toml     New package metadata and writing entry point
-├── writing.py         New command-line and Python interfaces
+├── writing/
+│   ├── __init__.py    Public functions
+│   ├── core.py        Command-line and Python interfaces
+│   └── skill.py       Guidance and functions for pyskills
 └── test_writing.py    New checks for editing correctness
 ```
 
@@ -91,7 +97,7 @@ Slopometer suggested “use” for “leverage” and “improve” for “enhan
 
 ## Implementation order
 
-1. Register `writing` in `pyproject.toml` as a console command for a single module, `writing.py`. Declare Slopometer as the only runtime dependency. Install the project in editable mode in the existing virtual environment. Use Python’s standard argument parser and streams.
+1. Register `writing.core:main` as the console command and `writing.skill` as the pyskill in `pyproject.toml`. The pyskill integration replaces the original single-module layout. Slopometer remains the only runtime dependency. Install the project in editable mode in the existing virtual environment. Use Python’s standard argument parser and streams.
 2. Implement both rule views from the registry and public dictionaries.
 3. Implement `check` with the same registry descriptions and Slopometer’s source locations.
 4. Implement `apply` and the separate report stream. Keep conflict detection independent of edit order.
@@ -111,4 +117,4 @@ Run `python -m unittest` in the project environment. Try the specification’s e
 
 ## Approved size
 
-Allow up to 80 production lines including packaging and 30 test lines. The estimate covers one module, a console entry point and focused checks for silent editing errors. Reuse the library’s scoring, locations and registry. No new editing dependency or lesson store is needed.
+The original allowance of 80 production lines including packaging and 30 test lines covered the single-module command and focused checks for silent editing errors. The subsequent package split adds a pyskill entry point and reuses the same functions.
