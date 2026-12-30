@@ -1,6 +1,6 @@
 # How prose-practice fits together
 
-The terminal and Python callers share three functions in [writing/core.py](../writing/core.py). [Slopometer](https://github.com/AnswerDotAI/slopometer) supplies the findings. Installing this package in the shared clikernel environment makes the same functions discoverable from other projects. Dashed lines mark proposed connections.
+The terminal and Python callers share three functions in [writing/core.py](../writing/core.py). [Slopometer](https://github.com/AnswerDotAI/slopometer) supplies the findings. Installing this package in the shared clikernel environment makes the same functions discoverable from other projects.
 
 ## Application architecture
 
@@ -8,15 +8,15 @@ The terminal and Python callers share three functions in [writing/core.py](../wr
 flowchart TD
     User["Writer"] --> CLI["writing command"] --> Main
     Codex --> MCP["clikernel MCP server"] --> Kernel["Python kernel"]
-    Kernel -.-> Skill["writing.skill"]
+    Kernel --> Skill["writing.skill"]
     subgraph App["prose-practice · writing.core"]
         Main["main()"] --> Check["check(text)"]
         Main --> Apply["apply(text)"]
         Main --> Rules["rules(name=None)"]
     end
-    Skill -.-> Check
-    Skill -.-> Apply
-    Skill -.-> Rules
+    Skill --> Check
+    Skill --> Apply
+    Skill --> Rules
     subgraph Engine["Answer.AI · slopometer"]
         Score["slopometer.score.score_text()"] --> Result["slopometer.score.Result"]
         Result --> Findings["slopometer.core.Finding objects"]
@@ -34,7 +34,7 @@ flowchart TD
 
 ## How Codex discovers writing
 
-Clikernel is the Model Context Protocol (MCP) server Codex already uses to execute Python. Its Python kernel runs in `~/.venvs/codex-answerai`. A pyskill is an importable Python module that the kernel can discover through [pyskills](https://github.com/AnswerDotAI/pyskills). The module can call ordinary libraries whether or not those libraries offer skills.
+Codex sends Python calls to clikernel through the Model Context Protocol (MCP). A pyskill is an importable Python module that the kernel can discover through [pyskills](https://github.com/AnswerDotAI/pyskills). The module can call ordinary libraries whether or not those libraries offer skills.
 
 ### Installation and registration
 
@@ -44,29 +44,27 @@ flowchart TD
     Config --> Script["project.scripts<br/>writing = writing.core:main"]
     Config --> Entry["project.entry-points.pyskills<br/>writing = writing.skill"]
     Script --> Cmd["Terminal command"] --> Main["writing.core.main()"]
-    subgraph Shared["~/.venvs/codex-answerai · proposed installation"]
+    subgraph Shared["Kernel environment"]
         Meta["writing distribution metadata<br/>entry_points.txt · pyskills group"]
         Mod["writing.skill module<br/>module docstring and public functions"]
         Lib["slopometer package"]
         Discovery["pyskills.list_pyskills()"]
         Discovery -->|reads registered module names| Meta
         Discovery -->|reads first docstring paragraph without importing| Mod
-        Mod -->|imports when loaded| Lib
+        Mod --> Core["writing.core"] --> Lib
     end
-    Entry -.-> Meta
-    Project -.->|install package| Mod
-    Config -.->|runtime dependency| Lib
+    Entry --> Meta
+    Project -->|install package| Mod
+    Config -->|runtime dependency| Lib
 ```
 
-The two entries in [pyproject.toml](../pyproject.toml) serve different callers. The existing console entry names a callable. The pyskill entry names a module. The name to the left of the equals sign is the registration key. The value on the right tells Python what to load.
+The two entries in [pyproject.toml](../pyproject.toml) serve different callers. The console entry names a callable. The pyskill entry names a module. The name to the left of the equals sign is the registration key. The value on the right tells Python what to load.
 
 | Distribution | Group | Key | Target | What the caller gets |
 | --- | --- | --- | --- | --- |
-| `fastaistyle` | `pyskills` | `fastaistyle` | `chkstyle.skill` | Existing example in the shared kernel |
 | `writing` | `console_scripts` | `writing` | `writing.core:main` | Terminal program |
 | `writing` | `pyskills` | `writing` | `writing.skill` | Discoverable Python module |
 
-Slopometer 0.0.15 and 0.0.16 register a console command and a Fastship entry. Neither distribution registers a pyskill. The skill belongs to prose-practice because it exposes our feedback, rule views and edit reports.
 
 [writing/skill.py](../writing/skill.py) supplies the catalogue description and usage guidance. It shares the public functions from [writing/core.py](../writing/core.py) with [writing/__init__.py](../writing/__init__.py). The core module defines `__all__` once, keeping `check`, `apply` and `rules` available through both imports. The console entry point calls `main` directly.
 
@@ -92,7 +90,7 @@ sequenceDiagram
     M->>K: Import module and render its documentation
     K-->>M: Available functions and contracts
     M-->>C: Documentation
-    C->>M: exec with writing.check("We leverage data.")
+    C->>M: exec with writing.skill.check("We leverage data.")
     M->>K: Execute in the same kernel
     K->>W: check(text)
     W->>S: score_text(text, min_words=0)
@@ -114,11 +112,9 @@ Discovery happens when Codex requests the catalogue. Codex chooses which module 
 
 Only `main()` reads standard input and prints the terminal report. Python callers pass a string directly and can inspect each finding. The first model download can still print a library message in the kernel. Applying suggestions leaves files untouched.
 
-### How to tell whether installation worked
+### Checking which copy Python imports
 
-At design time, the shared kernel could locate the source module while working in this checkout. Outside the checkout its interpreter could locate neither `writing` nor `slopometer`. The catalogue contained `chkstyle.skill` but no writing entry.
-
-After the proposed installation, start a fresh clikernel session outside the checkout. Check `sys.executable` for the shared interpreter, `list_pyskills()` for discovery, `writing.__file__` after import for the installed source and `doc(writing.skill)` for the public interface. A call to `writing.check('We leverage data.')` should identify “leverage” and suggest “use”. See the [deployment plan](deploy.md) for the dependency review and installation steps.
+Python can import the local `writing` directory when you run it in the checkout. That import alone tells you little about what another project can use. [Check discovery in a fresh kernel](deploy.md#install-or-update-a-clikernel-environment) outside the checkout. Compare the interpreter path, the imported module path and the catalogue entry.
 
 ## Inside Slopometer
 
@@ -223,7 +219,7 @@ flowchart TD
         Runner["ubuntu-latest"] --> Checkout["actions/checkout"]
         Checkout --> Python["actions/setup-python"]
         Python --> Install["python -m pip install ."]
-        Install --> First["TestWriting.test_output_streams"]
+        Install --> Import["Isolated import with python -I"] --> First["TestWriting.test_output_streams"]
         First --> Suite["python -m unittest -v"]
         Suite --> Status["Check result"]
     end
@@ -235,7 +231,7 @@ flowchart TD
     style CI fill:#dcfce7,stroke:#16a34a
 ```
 
-The [workflow](../.github/workflows/test.yml) checks output separation before other tests can cache the spaCy model. A successful run reports the result to GitHub. Installation into the shared Codex environment is a separate operation.
+The [workflow](../.github/workflows/test.yml) checks output separation before other tests can cache the spaCy model. A successful run reports the result to GitHub. Pushing a version tag starts the separate [release workflow](deploy.md#publishing-a-release). Neither workflow updates installed copies.
 
 ## Python environments
 
@@ -244,22 +240,21 @@ flowchart TD
     Repo["prose-practice source"]
     subgraph Project["Project · .venv"]
         A["Python 3.12"] --> B["writing"] --> D["slopometer"] --> E["spaCy"]
-        A --> F["fastaistyle"]
     end
-    subgraph Shared["Shared · ~/.venvs/codex-answerai"]
-        G["clikernel"] --> H["Python 3.13 kernel"]
+    subgraph Shared["Example clikernel environment"]
+        G["clikernel"] --> H["Python kernel"]
         H --> I["pyskills"]
         I --> J["aai_pyskills.coding_patterns"]
         I --> K["chkstyle.skill"]
         I --> L["exhash.skill"]
-        I -.-> W["writing.skill"]
-        W -.-> S["slopometer and spaCy"]
+        I --> W["writing.skill"]
+        W --> S["slopometer and spaCy"]
     end
     subgraph Runner["GitHub Actions runner"]
         P["Python 3.12"] --> Q["writing"] --> R["slopometer"] --> T["spaCy"]
     end
     Repo -->|editable install| B
-    Repo -.->|proposed regular install| W
+    Repo -->|regular install| W
     Repo -->|workflow installation| Q
     Terminal --> A
     Codex --> G

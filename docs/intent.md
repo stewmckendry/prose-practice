@@ -1,28 +1,19 @@
-# Learn to write with Slopometer
+# Practise writing with Slopometer
 
-Draft for discussion
+I started scoring my writing to spot AI slop. The numbers meant little to me until I saw which words triggered each penalty. Reading through [Slopometer’s checks](https://github.com/AnswerDotAI/slopometer) made me realise how rarely I think about the anatomy of a sentence anymore.
 
-I want a small command-line tool that makes [Slopometer](https://github.com/AnswerDotAI/slopometer) easier to use for learning. I share the same goal as other writers and AI assistants. We want to understand how a sentence works and use that knowledge to write more clearly.
+I built `writing` to help writers and AI assistants practise the same skill. Find the wording that triggered a check, work out what it does in the sentence and decide whether a change helps the reader.
 
-## Why I want this
+## Start with a passage or a rule
 
-I started by scoring passages to spot AI slop. The numbers meant little to me until I saw which words triggered each penalty. Reading through the long list of checks made me realise how rarely I think about the anatomy of a sentence anymore. I suspect my writing suffers for it.
+Try a paragraph from an email, a blog post, a report or a guide. Run `writing check` to see each finding beside the original line. Edit the passage yourself or use `writing apply` for a first draft. Check the revision again. Each run starts with the text you supply.
 
-## Two ways to learn
+You can also start with `writing rules` and pick a check to explore. Read its description, then write two sentences you expect the check to treat differently. Compare the [results](../README.md#check-a-passage) with your prediction.
 
-- **Practise with a passage.** Submit an example or a passage from a blog post, email, report or documentation. Get immediate feedback on the exact wording that triggered each check and why. Ideally, see a suggested revision of the passage alongside the feedback. Submit a revision at any time. Slopometer runs afresh on every submission.
-- **Explore the rules.** Pick a check without having to supply a passage. Use examples to understand what the check catches, why it matters to a reader and when the original wording makes sense.
+## One word, two jobs
 
-## A first lesson to try
+In “The delay impacted sales”, “the delay” is the subject, “impacted” is the verb and “sales” is the object. In “We measured the impact on sales”, “measured” is the verb. “Impact” is a noun. Slopometer’s `verb_banned` check flags the first use.
 
-In “The delay impacted sales”, the subject is “the delay”, the verb is “impacted” and the object is “sales”. Slopometer flags the verb and suggests “affect”. In “We measured the impact on sales”, “impact” is a noun. The same check leaves it alone.
+Slopometer suggests “affect”. Run `writing apply` and you get “The delay affect sales.” To keep the past tense, write “The delay affected sales.” Both versions pass the check.
 
-Can the learner explain why only the first sentence triggered the check, use the past tense in “The delay affected sales” and recognise the distinction in a new example?
-
-A useful revision makes the meaning clearer while preserving the writer’s voice. In [Answer.AI’s comparison](https://github.com/AnswerDotAI/slopometer/blob/main/ship/05_score.ipynb), a draft split into short sentences scored better than a clearer explanation. A lower score alone tells me little about what I learned.
-
-## Scope and open question
-
-The starting point is Slopometer’s existing local checks and rule descriptions. Neither way of learning requires a large language model.
-
-How much of a suggested revision can we reliably produce from Slopometer’s local findings? Some checks offer no replacement. Even when a check suggests “affect”, a direct substitution would lose the past tense in “impacted”.
+A more useful revision might be “The delay cut sales.” That tells the reader which way sales moved. Use it only if you know sales fell because of the delay.

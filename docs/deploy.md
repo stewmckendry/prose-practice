@@ -1,51 +1,43 @@
-# Deploy the writing tool
+# Distribution and deployment
 
-The project owner runs the terminal commands from the project root and reviews each result before moving to the next stage.
+[prose-practice](https://github.com/stewmckendry/prose-practice) distributes the `writing` Python package through [GitHub Releases](https://github.com/stewmckendry/prose-practice/releases). Install a tagged version for everyday use or [install a checkout](plan.md) to work on the code. Publishing a release leaves existing installations unchanged.
 
-## Name and provenance
+## Install or update a clikernel environment
 
-The public repository is [stewmckendry/prose-practice](https://github.com/stewmckendry/prose-practice). The command and Python module use the name `writing`. The [README](../README.md) credits Answer.AI and links to Slopometer.
-
-This project imports a published package. [Package metadata](../pyproject.toml) declares the minimum supported version. Record the installed version and this project’s Git commit with each release. An upstream commit hash would be useful if we installed Slopometer from a specific Git revision or copied source from it.
+Install `writing` in the Python environment that runs your clikernel kernel. Run `import sys` followed by `sys.executable` in the kernel to find the interpreter. In your terminal, set `kernel_python` to that path. The example uses [uv](https://docs.astral.sh/uv/) and release `v0.1.0`.
 
 ```sh
-git rev-parse HEAD
-.venv/bin/python -c 'from importlib.metadata import version; print(version("slopometer"))'
+kernel_python="$HOME/.venvs/codex-answerai/bin/python"
+package="writing @ git+https://github.com/stewmckendry/prose-practice.git@v0.1.0"
+uv pip install --python "$kernel_python" --dry-run "$package"
 ```
 
-## 1. Keep the first download notice out of the draft
-
-Slopometer 0.0.15 and 0.0.16 print the spaCy download notice to standard output. While computing the draft, `writing apply` directs those messages to standard error. It writes the finished draft to standard output after scoring succeeds.
-
-Run the output test first with a temporary cache. This needs a network connection and downloads about 40 MB. The temporary directory keeps the usual cache intact.
+Review the proposed dependency changes if other tools share this environment. To install the release, run
 
 ```sh
-source .venv/bin/activate
-cache=$(mktemp -d)
-XDG_CACHE_HOME="$cache" python -m unittest -v test_writing.TestWriting.test_output_streams
-printf 'We leverage data.' | XDG_CACHE_HOME="$cache" writing apply
-python -m unittest -v
+uv pip install --python "$kernel_python" "$package"
+uv pip check --python "$kernel_python"
 ```
 
-The first test compares standard output with exactly `We use data.` The next command exercises the populated cache. The terminal shows both the draft and the edit report. A failed download or test stops the release here. Review the error before retrying. A populated cache alone cannot demonstrate the fix.
+For a later release, change the tag in `package` and repeat the commands. The tag fixes the version of `writing`. [Package metadata](../pyproject.toml) sets a minimum version for Slopometer. Different environments can have different checks and suggestions.
 
-## 2. Verify the public repository
+Start a fresh clikernel session outside the checkout. Look for `writing.skill` in the [pyskills](https://github.com/AnswerDotAI/pyskills) catalogue.
 
-The first push published `main` with GitHub no-reply addresses for both authors and committers. Check the destination and review the commits that will become public before pushing a feature branch.
-
-```sh
-gh repo view --json nameWithOwner,visibility,defaultBranchRef
-git status -sb
-git remote -v
-git log --format='%h %ae %ce %s' origin/main..HEAD
-git diff --stat origin/main...HEAD
+```python
+list_pyskills()
+import writing.skill
+writing.__file__
+doc(writing.skill)
+writing.skill.check("We leverage data.")
 ```
 
-## 3. Run continuous integration on GitHub Actions
+The path identifies the installed copy. The finding for “leverage” suggests “use”. If the import works only inside the checkout, compare `sys.executable` with `kernel_python`. See [how discovery works](design.md#how-codex-discovers-writing).
 
-The [Tests workflow](../.github/workflows/test.yml) runs when someone opens, reopens or updates a pull request targeting `main`. It also runs on pushes to `main`, including merges. Pushing a feature branch alone does not start the job.
+## Continuous integration
 
-The job has read access to repository contents. GitHub checks out the candidate on a fresh Ubuntu runner, sets up Python 3.12 and runs these commands in order.
+GitHub Actions runs [Tests](../.github/workflows/test.yml) when you open, reopen or push commits to a pull request targeting `main`. Each push to `main`, including a merge, starts another run. Pushing a feature branch without an open pull request starts neither workflow.
+
+The job runs on a fresh Ubuntu runner with Python 3.12. The isolated import checks that the installed package works without the checkout on Python’s search path.
 
 ```sh
 python -m pip install .
@@ -54,27 +46,15 @@ python -m unittest -v test_writing.TestWriting.test_output_streams
 python -m unittest -v
 ```
 
-The first test exercises the download before any other test can populate the cache. GitHub needs network access to the spaCy model release. The job needs no model service credentials.
+The first test runs before the suite can cache the spaCy model. It checks that the download notice and edit report stay out of the draft. The runner needs network access for the download.
 
-After reviewing the workflow commit on its branch, publish the branch and open a pull request.
+Use `gh pr checks --watch` on a pull request branch. Use `gh run list --branch main` after a merge. To inspect a failure, replace `RUN_ID` in `gh run view RUN_ID --log-failed` with the run number from `gh run list`.
 
-```sh
-git push -u origin HEAD
-gh pr create --base main --head "$(git branch --show-current)" --fill
-gh pr checks --watch
-```
+## Publishing a release
 
-Inspect failures with `gh run list` and `gh run view RUN_ID --log-failed`. The owner decides whether to merge. After merging, check the run on `main` with `gh run list --branch main`. A required merge check is a separate branch protection decision. If the workflow breaks, correct or revert the workflow change through a reviewed commit.
+Pushing a tag matching `v*` starts [Release](../.github/workflows/release.yml). The job reads `project.version` from [pyproject.toml](../pyproject.toml) at the tagged commit. If the tag equals `v` followed by that version, the job runs `gh release create` with generated notes. The release is public. The job does not publish to PyPI, check the branch or wait for Tests.
 
-References: [Python workflows](https://docs.github.com/en/actions/tutorials/build-and-test-code/python) and [protected branches](https://docs.github.com/en/repositories/configuring-branches-and-merges-in-your-repository/managing-protected-branches/about-protected-branches).
-
-## 4. Publish a GitHub Release
-
-The [Release workflow](../.github/workflows/release.yml) runs when you push a tag matching `v*`. It reads `project.version` from [pyproject.toml](../pyproject.toml) at the tagged commit. The tag must equal that version prefixed with `v`. For example, version `0.1.1` matches only `v0.1.1`.
-
-The workflow publishes a public GitHub Release with generated notes using the job’s GitHub token. It does not publish to PyPI or update installed copies. Opening a pull request or merging to `main` runs the Tests workflow only. The release job does not check the branch or wait for tests.
-
-For the next release, change the package version in a pull request. After merging, check that Tests passed on the commit you intend to tag. The example below assumes the new version is `0.1.1`.
+For example, after merging a version change to `0.1.1`, check the commit and its test result before tagging it.
 
 ```sh
 git switch main
@@ -83,54 +63,13 @@ git log -1 --oneline
 gh run list --workflow Tests --commit "$(git rev-parse HEAD)"
 ```
 
-Create the tag locally. Pushing it starts publication.
+The first command below creates a local tag. The second starts publication on GitHub.
 
 ```sh
 git tag -a v0.1.1 -m "Release v0.1.1"
 git push origin refs/tags/v0.1.1
 ```
 
-Inspect the run and the published notes.
+Check the run with `gh run list --workflow Release`. Once it finishes, read the notes with `gh release view v0.1.1`.
 
-```sh
-gh run list --workflow Release
-gh release view v0.1.1
-```
-
-If the version check fails, the tag stays on GitHub without a release. Inspect the mismatch with `gh run view RUN_ID --log-failed`. A rerun reads the same tagged commit. If the tag was wrong, push the correct unused tag. If the package version was wrong, correct it through a pull request and use a new version and tag.
-
-## 5. Expose the Python functions to Codex through clikernel
-
-The package registers `writing.skill` in the `pyskills` entry-point group. The first paragraph of its module docstring supplies the catalogue description. Both the skill and the package expose `check`, `apply` and `rules` from `writing.core`. The terminal entry point is `writing.core:main`.
-
-Review the proposed changes to the shared environment before installing.
-
-```sh
-kernel_python="$HOME/.venvs/codex-answerai/bin/python"
-uv pip check --python "$kernel_python"
-uv pip install --python "$kernel_python" --dry-run .
-```
-
-The initial preview included a shared `fastcore` upgrade from 2.3.19 to 2.3.47. Recheck the actual versions at deployment time. Save the existing package inventory and original install sources. Rehearse installation and restoration in an isolated environment with the same Python version and dependencies. Confirm existing skills still load. If restoration cannot be verified, leave the shared environment unchanged.
-
-After approval, install the reviewed revision. A regular install keeps later working-tree edits out of other Codex sessions.
-
-```sh
-uv pip install --python "$kernel_python" .
-uv pip check --python "$kernel_python"
-```
-
-In a fresh clikernel Python session, verify discovery, documentation and calls.
-
-```python
-list_pyskills()
-import writing.skill
-doc(writing.skill)
-writing.skill.rules('banned')
-writing.skill.check('We leverage data.')
-writing.skill.apply('We leverage data.')
-```
-
-Expect a catalogue entry, the banned vocabulary, a finding for “leverage” and a draft reading “We use data.” Repeat from outside the checkout to exclude an accidental import of the local source. If existing skills fail, restore the previously verified environment and repeat discovery.
-
-Reference: [Answer.AI pyskills](https://github.com/AnswerDotAI/pyskills).
+If the version check fails, the tag stays on GitHub without a release. A rerun reads the same commit. For a mistyped tag, push the correct unused tag. For a wrong package version, correct it in a pull request and tag the corrected commit with a new version.
