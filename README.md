@@ -1,20 +1,22 @@
-# writing
+# prose-practice
 
-Use `writing` to check English prose in your terminal. Try a single sentence, look up the rule behind a finding or apply suggested edits to a draft.
+Use `writing` to practise editing English prose in your terminal or in Python. Check a passage, look up the rule behind a finding or try a suggested revision.
 
-This independent project uses [Answer.AI’s Slopometer](https://github.com/AnswerDotAI/slopometer) for its writing rules, grammatical analysis, scoring and suggested replacements. The wrapper shows findings in context, lists the vocabulary behind each public dictionary and applies suggested edits.
+[Answer.AI’s Slopometer](https://github.com/AnswerDotAI/slopometer) supplies the checks, grammatical analysis, penalties and suggestions. This independent project shows each finding beside the original line, lists the vocabulary behind a rule and applies suggested edits.
 
 ## Install
 
-You need Python 3.11 or later. For a fresh checkout, run these commands from the project root with [uv](https://docs.astral.sh/uv/).
+You need Git and Python 3.11 or later. To install [release v0.1.0](https://github.com/stewmckendry/prose-practice/releases/tag/v0.1.0) in a new virtual environment on Linux or macOS, run
 
 ```sh
-uv venv --python 3.12
+python3 -m venv .venv
 source .venv/bin/activate
-uv pip install -e .
+python -m pip install "writing @ git+https://github.com/stewmckendry/prose-practice.git@v0.1.0"
 ```
 
-If you already installed the project, run only `source .venv/bin/activate` from the project root in each new terminal. Slopometer downloads spaCy’s English model on first use and checks your text locally.
+In a new terminal, run `source .venv/bin/activate` from the same directory. If you plan to change the source, use the [editable install](docs/plan.md) instead.
+
+Slopometer downloads spaCy’s English model the first time it needs to parse prose. It checks your text locally.
 
 ## Check a passage
 
@@ -74,17 +76,27 @@ writing apply < draft.md > revised.md 2> findings.log
 writing check < revised.md
 ```
 
-## Use from Python or clikernel
-
-Python callers can import `check`, `apply` and `rules` from `writing`. In a clikernel environment with the project installed, look for `writing.skill` in `list_pyskills()`.
+## Use from Python
 
 ```python
-import writing.skill
-doc(writing.skill)
-writing.skill.check("We leverage data.")
+from writing import apply, check, rules
+
+print(check("We leverage data."))
+print(rules("banned"))
+draft, report = apply("We leverage data.")
+print(draft)  # We use data.
 ```
 
-The [deployment guide](docs/deploy.md) covers installation in a separate kernel environment.
+See the [command and Python reference](docs/spec.md) for return values and error messages. To use the same functions from Codex, [install the pyskill in clikernel](docs/deploy.md#install-or-update-a-clikernel-environment).
+
+## Project guides
+
+- [Practise with a sentence](docs/intent.md)
+- [Develop and test the package](docs/plan.md)
+- [Trace a request through the architecture](docs/design.md)
+- [Check continuous integration and publish a release](docs/deploy.md)
+
+I used [Anthropic’s AI-native SDLC playbook](https://claude.com/resources/articles/the-ai-native-sdlc-playbook) to develop prose-practice. I adapted its six stages into [project skills](.agents/skills/), one each for planning, design, development, testing, deployment and maintenance.
 
 ## License
 
