@@ -26,6 +26,9 @@ jobs:
       - name: Install project
         run: python -m pip install .
 
+      - name: Verify installed imports without the checkout on the Python path
+        run: python -I -c "from writing import check, apply, rules"
+
       - name: Check draft output before other tests cache the model
         run: python -m unittest -v test_writing.TestWriting.test_output_streams
 
