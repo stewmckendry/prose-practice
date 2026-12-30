@@ -49,6 +49,7 @@ The job has read access to repository contents. GitHub checks out the candidate 
 
 ```sh
 python -m pip install .
+python -I -c "from writing import check, apply, rules"
 python -m unittest -v test_writing.TestWriting.test_output_streams
 python -m unittest -v
 ```
@@ -67,7 +68,38 @@ Inspect failures with `gh run list` and `gh run view RUN_ID --log-failed`. The o
 
 References: [Python workflows](https://docs.github.com/en/actions/tutorials/build-and-test-code/python) and [protected branches](https://docs.github.com/en/repositories/configuring-branches-and-merges-in-your-repository/managing-protected-branches/about-protected-branches).
 
-## 4. Expose the Python functions to Codex through clikernel
+## 4. Publish a GitHub Release
+
+The [Release workflow](../.github/workflows/release.yml) runs when you push a tag matching `v*`. It reads `project.version` from [pyproject.toml](../pyproject.toml) at the tagged commit. The tag must equal that version prefixed with `v`. For example, version `0.1.1` matches only `v0.1.1`.
+
+The workflow publishes a public GitHub Release with generated notes using the job’s GitHub token. It does not publish to PyPI or update installed copies. Opening a pull request or merging to `main` runs the Tests workflow only. The release job does not check the branch or wait for tests.
+
+For the next release, change the package version in a pull request. After merging, check that Tests passed on the commit you intend to tag. The example below assumes the new version is `0.1.1`.
+
+```sh
+git switch main
+git pull --ff-only
+git log -1 --oneline
+gh run list --workflow Tests --commit "$(git rev-parse HEAD)"
+```
+
+Create the tag locally. Pushing it starts publication.
+
+```sh
+git tag -a v0.1.1 -m "Release v0.1.1"
+git push origin refs/tags/v0.1.1
+```
+
+Inspect the run and the published notes.
+
+```sh
+gh run list --workflow Release
+gh release view v0.1.1
+```
+
+If the version check fails, the tag stays on GitHub without a release. Inspect the mismatch with `gh run view RUN_ID --log-failed`. A rerun reads the same tagged commit. If the tag was wrong, push the correct unused tag. If the package version was wrong, correct it through a pull request and use a new version and tag.
+
+## 5. Expose the Python functions to Codex through clikernel
 
 The package registers `writing.skill` in the `pyskills` entry-point group. The first paragraph of its module docstring supplies the catalogue description. Both the skill and the package expose `check`, `apply` and `rules` from `writing.core`. The terminal entry point is `writing.core:main`.
 
